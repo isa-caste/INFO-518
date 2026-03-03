@@ -1,0 +1,232 @@
+---
+title: "homework_1"
+author: "Isabella Castellano"
+date: "2025-09-10"
+output: pdf_document
+---
+
+```{r}
+## Exploring the datasets
+# dataset 1
+# load table
+data(infert)
+data_ <- data.frame(infert)
+# look at first and last few rows
+head(data_)
+tail(data_)
+# look at structure and summary of data
+str(data_)
+summary(data_)
+# dataset 2
+# load table
+data(Titanic)
+data_2 <- data.frame(Titanic)
+# look at first and last few rows
+head(data_2)
+tail(data_2)
+# look at structure and summary of data
+str(data_2)
+summary(data_2)
+```
+### Dataset 1: infert 
+- categorical variables: education
+- numerical variables: age, parity, induced, case, spontaneous, stratum,and pooled.stratum
+- range and distribution of key numerical variables: age = 21-44, parity = 1-6, induced = 0-2, case = 0-1, spontaneous = 0-2, stratum = 1-83, and pooled.stratum = 1-63
+- patterns or unusual findings in the categorical variables: The education is more common among 6-11 and 12+ years old.
+- short summary: This data set contains information of infertility after spontaneous and induced abortions in Greece.
+
+### Dataset 2: Titanic 
+- categorical variables: class, sex, age, and survived 
+- numerical variables: freq
+- range and distribution of key numerical variables: freq = 0-670
+- patterns or unusual findings in the categorical variables: All row entries are not individual passengers, they are just a description combination of all possible variables with the last column being the count of those who survived. It can be noted that all male categories had higher non-survived rates.
+- short summary: This data set contains aggregated information of survivors and non-survivors of passengers on the Titanic.
+
+### Interpreting Results
+- I've decided to choose the infert dataset as it has a good amount of columns and rows. This dataset it mostly made up of numerical data but some of these variables only have 2-3 numerical options, so when it comes to making visualizations these could be visualized as categorical variables. It has 248 rows and 8 columns with numerical variables age, parity, induced (number of induced abortions), case (case status), spontaneous (number of spontaneous abortions), stratum (matched set number), and pooled.stratum (stratum number), and categorical variable education (years of education). This dataset contains information from a study on infertility after induced and spontaneous abortions.
+
+```{r}
+## One-way Tables
+# chose categorical variable - i chose education
+table_freq <- table(infert$education)
+table_freq
+# change to frequencies
+table_rel <- prop.table(table_freq)
+table_rel
+# make bar chart
+barplot(table_freq,
+        main = "Education Distribution",
+        xlab = "Education Level",
+        ylab = "Frequency",
+        col = "blue")
+# make pie chart
+pie(table_freq,
+    main = "Education Distribution",
+    col = rainbow(length(table_freq)))
+```
+### One way Table
+
+- Which categories are most common?
+For the one way table I chose education because I was curious to see what the education was of the people with the induced and spontaneous abortions. The categories that are most common are education levels 6-11 years and 12+ years.
+
+- Are some categories underrepresented?
+The education level of 0-5 years seems to be highly unrepresented. This may be because it is simply more common for people to have 5+ years of education in Greece. 
+
+- What does this distribution tell you about the dataset?
+From this distribution we could say that it is more common for people to have 5+ years of education or more specifically for women. There may be some kind of correlation between education levels and abortion rates or infertility. 
+
+```{r}
+## Two-Way Tables
+# make 2-way frequency table - i chose education and induced abortions
+tab2 <- table(infert$education, infert$induced)
+tab2
+# get marginal proportions, row proportions, column proportions and overall proportions
+addmargins(tab2)
+prop.table(tab2, margin = 1)
+prop.table(tab2, margin = 2)
+prop.table(tab2)
+# make stacked bar chart
+barplot(tab2,
+        main = "Education vs Induced Abortions (Stacked)",
+        xlab = "Education",
+        ylab = "Frequency",
+        col = c("purple", "green", "blue"),
+        legend = TRUE)
+# make grouped bar chart
+barplot(tab2,
+        main = "Education vs Induced Abortions (Grouped)",
+        xlab = "Education",
+        ylab = "Frequency",
+        col = c("purple", "green", "blue"),
+        beside = TRUE,
+        legend = TRUE)
+```
+### Two-way table
+
+- What patterns do you see between the two variables?
+Between education levels and number of induced abortions is that typically people with more years in education have less induced abortions.
+
+- Are certain categories more strongly associated with one another?
+Education levels of 6-11 years and 12+ years seem to have associated levels when it comes to number of induced abortions. 
+
+- Are there any surprising or unusual results?
+The education level of 0-5 years is very low in a number of induced abortions. 
+
+```{r}
+## Measures of Central Tendency
+# chose numeric variable - i chose age
+mean_age <- mean(infert$age)
+median_age <- median(infert$age)
+mean_age
+median_age
+# make histogram for age
+hist(infert$age,
+     main = "Distribution of Age",
+     xlab = "Age",
+     col = "purple",
+     border = "black")
+# make boxplot of age
+boxplot(infert$age,
+        main = "Boxplot of Age",
+        ylab = "Age",
+        col = "green",
+        horizontal = TRUE)
+# make line graph of age over observations
+plot(infert$age, type = "l",
+     main = "Age Across Observations",
+     xlab = "Observation Index",
+     ylab = "Age",
+     col = "blue")
+```
+### Measures of Central Tendency
+
+- How do the mean and median compare?
+The mean is 31.50403 and median is 31, so the average age and most common age are both about 31. 
+
+- Does the distribution appear symmetrical or skewed?
+The distribution is fairly symmetrical but multi-modal with 3 apparent peaks. There doesn't seem to be any strong skewness.
+
+- Which measure (mean or median) is more appropriate for describing the “typical” value, and why?
+Here mean would be more appropriate since there doesn't seem to be any outliers that are skewing the data. 
+
+- Does the line graph reveal any noticeable patterns or trends?
+The line graph fluctuates very randomly with no apparent up or downward trends but most values are between 25 and 35 years old. 
+
+```{r}
+## Measures of Spread
+# choose numeric variable - i chose parity
+range_parity <- range(infert$parity)       # min and max
+iqr_parity   <- IQR(infert$parity)         # interquartile range
+var_parity   <- var(infert$parity)         # variance
+sd_parity    <- sd(infert$parity)          # standard deviation
+range_parity
+iqr_parity
+var_parity
+sd_parity
+# make boxplot of parity
+boxplot(infert$parity,
+        main = "Boxplot of Parity",
+        ylab = "Number of Pregnancies",
+        col = "purple",
+        horizontal = TRUE)
+# make line graph over observations
+plot(infert$parity, type = "l",
+     main = "Parity Across Observations",
+     xlab = "Observation Index",
+     ylab = "Parity",
+     col = "black")
+```
+### Measures of Spread
+
+- List the output of the different measures. 
+Range: 1 to 6
+IQR: 2
+Variance: 1.566263
+SD: 1.251504
+
+- Is the data tightly clustered or widely spread out? 
+The data is somewhat spread out with the range having a change in 5 pregnancies (these are the units). The IQR indicates that the middle 50% of the data are between Q1 and Q3.
+
+- Are there potential outliers affecting the spread? 
+There are not really any outliers in the data that affect the spread.
+
+-What does the spread suggest about the consistency or variability of the dataset? 
+The spread suggests that there's a good amount of variability in the data since there is a standard deviation of 1.25. The line graph also shows that there's a lot of fluctuation in observations with a small amount of consistent fluctuations. The box plot also confirms that most of the values are between 1 and 3.
+
+
+```{r}
+## Percentiles
+# choose numeric variable - i chose case
+quantiles_case <- quantile(infert$case, probs = c(0.25, 0.5, 0.75))
+quantiles_case
+boxplot(infert$case,
+        main = "Boxplot of Case Variable",
+        ylab = "Case (0 = Control, 1 = Case)",
+        col = "green",
+        horizontal = TRUE)
+# add percentile lines
+abline(v = quantiles_case[1], col = "purple", lty = 2)   # 25th percentile
+abline(v = quantiles_case[2], col = "green", lty = 2) # 50th percentile 
+abline(v = quantiles_case[3], col = "blue", lty = 2)  # 75th percentile
+legend("topright",
+       legend = c("25th", "50th", "75th"),
+       col = c("purple", "green", "blue"),
+       lty = 2, bty = "n")
+```
+### Percentiles
+
+- Where do most of the observations fall within the distribution? 
+Most of the observations are at the lower end of the distribution, at 0. This is because the 25th and 50th percentiles are both 0.
+
+- How do the quartiles help you understand the shape of the data? 
+The first quartile and median are both 0 which means most of the data is at 0. The third quartile is at 1, meaning the data only takes 2 values meaning its binary making it more skewed towards 0. 
+
+- Are the data evenly distributed, or is there evidence of skewness? 
+The data is skewing towards 0 because the median and lower quartile are both 0, indicating the distribution is concentrated at 0 with fewer observations at 1.
+
+
+
+
+
+
+

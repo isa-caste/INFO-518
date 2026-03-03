@@ -1,0 +1,164 @@
+---
+title: "Homework Week 13"
+author: "Isabella Castellano"
+date: "2025-12-02"
+output: pdf_document
+---
+# Introduction
+## Load and Inspect the Data
+```{r}
+data <- read.csv("C:/Users/icwin/OneDrive - Indiana University/INFO-B 518 Statistics/Homework/smoking.csv")
+# inspect data
+View(data)
+summary(data)
+str(data)
+# look at missing values 
+missing <- sum(is.na(data))
+print(paste("Number of rows with missing values:", missing))
+
+```
+## Required Data Cleaning
+```{r}
+data$smoke <- factor(data$smoke, levels = c("No", "Yes"))
+data[data == ""] <- NA
+missing <- sum(is.na(data))
+print(paste("Number of rows with missing values is now:", missing))
+```
+## Convert Categorical Predictors to Factors
+```{r}
+data$gender <- as.factor(data$gender)
+data$gross_income <- as.factor(data$gross_income)
+data$marital_status <- as.factor(data$marital_status)
+levels(data$gender)
+levels(data$gross_income)
+levels(data$marital_status)
+```
+
+## Exploratory Data Analysis
+
+### histogram of age to assess the age distribution in the sample
+```{r}
+data_no <- data[data$smoke == "No",]
+hist_no <- hist(data_no$age, 
+             col = "purple", border = "black",
+             xlab = "Age", ylab = "frequency",
+             main = "Histogam for Age of Non-smokers")
+data_yes <- data[data$smoke == "Yes",]
+hist_yes <- hist(data_yes$age, 
+             col = "blue", border = "black",
+             xlab = "Age", ylab = "frequency",
+             main = "Histogam for Age of Smokers")
+```
+The histogram for age of non-smokers shows a somewhat normal distribution. The peak is right below 40 years old, meaning most of the entries are from middle aged people. The the peak is also slightly right skewed. The histogram for age of smokers seems to have a large peak at the 30 age mark. There seems to be a large amount around the 50 and 70 age marks as well. This histogram is also slightly right skewed.
+Overall the age groups for smokers and non smokers seem to be about the same amount for the entire dataset with most entries coming from a middle aged population.
+
+### bar chart showing the overall proportion of smokers versus non-smokers
+```{r}
+smoke_counts <- table(data$smoke)
+smoke_counts <- prop.table(smoke_counts)
+barplot(smoke_counts,
+        names.arg = names(smoke_counts),
+        main = "Smoking Status Bar Plot",
+        xlab = "Smoking Status",
+        ylab = "Count",
+        col = c("red", "green"))
+```
+There seems to be much more people in the dataset who reported that they do not smoke. 
+
+### bar chart comparing smoking status across gender categories
+```{r}
+counts_smoke_gender <- table(data$gender, data$smoke)
+barplot(counts_smoke_gender,   
+        beside = TRUE,
+        names.arg = colnames(counts_smoke_gender),  
+        main = "Smoking Status by Gender Bar Plot",
+        xlab = "Smoking Status",
+        ylab = "Count",
+        col = c("purple", "blue"),  
+        legend = rownames(counts_smoke_gender))
+```
+By gender there seems to be more entries for women but overall still more people that reported that they do not smoke.
+
+### bar chart comparing smoking status across marital status or gross income groups
+```{r}
+counts_smoke_marital <- table(data$marital_status, data$smoke)
+
+barplot(counts_smoke_marital,
+  beside = TRUE,
+  names.arg = colnames(counts_smoke_marital),   
+  main = "Smoking Status Across Marital Status",
+  xlab = "Smoking Status",
+  ylab = "Count",
+  col = c("purple", "blue", "green", "yellow", "orange"),
+  legend = rownames(counts_smoke_marital))
+```
+Based on the bar chart for non smokers the marital status with the most entries is married, followed by single, widowed, divorced, then separated with the least amount of entries. 
+Based on the bar chart for smokers the marital status with the most entries is single, followed by married, divorced, widowed, then separated with the least amount of entries.
+Overall there is more entries for non smokers, but for the smoker plot it is interesting to see that married and single people seem to have the same amount of entries.
+
+# Logistic Regression Model and Model Improvement
+```{r}
+# fit model & look at summary
+model_data <- glm(smoke ~ age + gender + gross_income + marital_status, data = data, family = binomial)
+summary(model_data)
+# get p-value
+null_deviance <- model_data$null.deviance
+residual_deviance <- model_data$deviance
+deviance_difference <- null_deviance - residual_deviance
+df_difference <- model_data$df.null - model_data$df.residual
+p_value <- pchisq(deviance_difference, df_difference, lower.tail = FALSE)
+p_value
+```
+The predictors that had statistically significant influence on the model were age with a p-value of 3.09e-12, male gender with a p-value of 0.018810, a gross income of 15,600 to 20,800 with a p-value of 0.046754, a gross income of 28,600 to 36,400 with a p-value of 0.001619, a gross income above 36,400 with a p-value of  0.024648, entries that didn't answer for gross income with a p-value of 0.045550, a marital status of married with a p-value of 4.47e-07, and a marital status of single with a p-value of 0.018427. Overall the to two predictors with the most influence on the model are age, and a marital status of married. The model itself has a p-value of 6.274538e-24 which is much less than 0.05, meaning at least one predictor of the model is strongly associated with smoking.
+
+Although the model produced good results it can be improved. After evaluation, the model may be improved by removing non statistically significant predictors or predictors that wouldn't not make intuitive sense such as answers to gross income of "Unknown" or "Refused".
+
+# New Model
+## Removing Predictors That Are Clearly Non-Significant
+For the improved model, the following variables will be removed: a gross income of 2,600 to 5,200, a gross income of 20,800 to 28,600, a gross income of 5,200 to 10,400, a gross income under 2,600, an unknown gross income,a marital status of separated, & a marital status of widowed. All the p-values for these variables were below 0.05 & therefore not statistically significant.
+
+The variables gross income of "Refused" does have a statistically significant p-value but would not actually benefit the model as this answer is essentially a null value since these entries refused to provide an answer.
+
+Removing these varibles will create a smaller dataset, reducing levels that can keep the model more stable.
+```{r}
+data <- data[ data$gross_income != "Refused" &
+  data$gross_income != "Unknown" &
+  data$gross_income != "2,600 to 5,200" &
+  data$gross_income != "20,800 to 28,600" &
+  data$gross_income != "5,200 to 10,400" &
+  data$gross_income != "Under 2,600", ]
+data <- data[
+  data$marital_status != "Separated" &
+  data$marital_status != "Widowed",]
+# fit second model & look at summary
+model_2 <- glm(smoke ~ age + gender + gross_income + marital_status, data = data, family = binomial)
+summary(model_2)
+# get p-value again
+null_deviance <- model_2$null.deviance
+residual_deviance <- model_2$deviance
+deviance_difference <- null_deviance - residual_deviance
+df_difference <- model_2$df.null - model_2$df.residual
+p_value_2 <- pchisq(deviance_difference, df_difference, lower.tail = FALSE)
+p_value_2
+```
+## Compare the Modified Model With the Original & Interpret Differences in Significant Predictors
+The second model used fewer observations. The first model had a null deviance of 1898.0  on 1690  degrees of freedom & a residual deviance of 1750.1  on 1675  degrees of freedom. The second model had a null deviance of 624.74 on 554  degrees of freedom and a residual deviance of 588.60 on 547  degrees of freedom. Since the number of rows was deducted the smaller output makes intuitive sense.
+In the new model age still remained statistically significant but a bit less than in the original model The male gender now shows as not statistically significant when it was in the previous model. The three income groups that are statistically significant in the new model were also statistically significant in both models. The marital status of married and single were previously statistically significant. The coefficients for all the predictors all remained the same, which is negative. The model converges as the output is "Number of Fisher Scoring iterations: 4" with no warnings.
+Overall the changes in the model suggest that age and higher income levels remain consistently associated with lower odds of smoking, indicating these are robust predictors. However, other variables, such as gender and marital status, lose significance after simplifying the model, implying that their relationship with smoking may be weaker or context-dependent in the data. The model appears statistically valid and interpretable. Both the original and revised models converge without warnings, and the revised model is simpler and more stable due to combining sparse factor levels or removing ambiguous categories.
+
+## Odds Ratios and Percentage Change in Odds
+```{r}
+# make table for coefficients
+coef_table <- summary(model_2)$coefficients
+coef_table
+# get significant coefficients
+sig_coeffs <- coef_table[coef_table[,4] < 0.05, "Estimate"]
+sig_coeffs
+# get the odds ratios
+odds_ratios <- exp(sig_coeffs)
+odds_ratios
+# get the percentage change in odd
+percent_change <- (odds_ratios - 1) * 100
+percent_change
+```
+In the final model created, several predictors showed meaningful effects on the likelihood of being a smoker. Age was a significant predictor, with an odds ratio of 0.98, meaning each additional year of age reduces the odds of smoking by about 1.8%. This means that older people are slightly less likely to smoke. Income also showed a strong effect. When comparing the group of people earning 10,400 to 15,600, people earning 15,600 to 20,800 had a 38% lower odds of smoking, people making earning 28,600 to 36,400 had 71% lower odds, and those earning above 36,400 had 50% lower odds. These results indicate a clear pattern that as income increases, the likelihood of smoking decreases greatly. Overall, the significant predictors suggest that both older age and higher income reduce the probability of being a smoker, while other variables in the model did not show statistically meaningful associations.

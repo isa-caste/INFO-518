@@ -1,0 +1,88 @@
+---
+title: "Homework Week 9"
+author: "Isabella Castellano"
+output:
+  pdf_document: default
+  html_document: default
+---
+# Part 1: Understanding ANOVA Assumptions
+### Investigate and describe the three key assumptions of ANOVA in your own words. Write approximately 1-2 paragraphs describing each assumption. Explain what should be done if any assumption is violated.
+
+The three key assumptions of ANOVA are normality, meaning there is a normal population distribution, then equal variances, meaning the distributions have the same variance, and lastly independence, meaning observations are individual of each other.
+
+ANOVA assumes that the differences in predicted and observed values, also called residuals, typically have a normal distribution in each group. We can evaluate normality utilizing a Q-Q plot or with certain testing like a Shapiro-Wilks test. Slight deviations in the data may be observed but distributions that are more abnormal increases the chance of obtaining a type I or type II error. When and type I or II error occurs,tests such as Kruskal–Wallis or data transformations like log or square root, would be more appropriate to use (One-way ANOVA in SPSS statistics).
+
+Another assumption of ANOVA is equal variances. This is also called homoscedasticity, which is the assumption that requires variances in responses to all be approximately equal across all groups. Tests such as Levene’s or Bartlett’s can evaluate this. If the assumption of equal variances is violated, the F-statistic may be inaccurate and can lead to misleading p-values. To handle this testing such as Welch’s ANOVA, which adjusts for unequal variances, or applying data transformations can be implemented to stabilize variance (One-way ANOVA in SPSS statistics).
+
+The last assumption of ANOVA is independence, meaning that each observation is not influenced by another observation. For example, in this vaccine trial, antibody levels from one participant cannot depend on another participant’s treatment or measurement. When collecting samples, random sampling should be used to ensure independence. If independence is violated, such as repeated measures or paired data, the ANOVA results may be biased. In this case alternative methods such as repeated-measures ANOVA or mixed-effects models should be used (One-way ANOVA in SPSS statistics).
+
+### Write approximately 100–150 words discussing corrective actions and how violations affect the validity of ANOVA results. Use APA citations where necessary. 
+Any violations of the ANOVA assumptions can significantly impact the validity of obtained results and can increase the chances of coming to incorrect conclusions and producing inaccurate results. When independence is violated, results may overestimate the differences between groups. Non-normality can reduce the robustness of hypothesis testing and distort p-values, especially in small samples. Unequal variances can lead to biased F-tests and confidence intervals. To address these issues, data transformations should be applied to stabilize variance and normalize data, or more robust alternatives could be implemented such as Welch’s ANOVA or nonparametric tests. Ensuring randomization and proper study design helps to maintain independence. Checking ANOVA assumptions prior to an analysis ensures that any observed differences in the groups being studied reflect true effects rather than statistical artifacts (One-way ANOVA in SPSS statistics).
+
+# Part 2: Testing Assumptions in R
+### Independance
+Independence cannot be directly tested in R because it depends on study design rather than data itself. In this clinical trial, participants were randomly assigned to Vaccine_A or Vaccine_B, which supports independence. Each participant’s antibody titer measurement is collected individually, and no participant is present in more than one group. Therefore, the independence assumption is reasonable for this dataset.
+
+### Normality 
+```{r}
+# load in file
+data <- read.csv("C:/Users/icwin/OneDrive - Indiana University/INFO-B 518 Statistics/Homework/vaccine.csv")
+data$Vaccine <- as.factor(data$Vaccine)
+data$Age_Group <- as.factor(data$Age_Group)
+# run the model
+anova_model <- aov(Antibody_Titer ~ Vaccine * Age_Group, data = data)
+summary(anova_model)
+# get residuals
+residuals <- residuals(anova_model)
+# make histogram
+hist(residuals, main = "Histogram of Residuals", xlab = "Residuals", col = "purple")
+# make Q-Q plot
+qqnorm(residuals)
+qqline(residuals, col = "purple")
+# shaprio test for normality 
+shapiro.test(residuals(anova_model))
+```
+The Shapiro-Wilk test for normality of residuals produced a p-value of 0.270 which is larger than 0.05, indicating no significant deviation from normality. This is also supported by the histogram, which shows a mostly symmetric distribution of residuals centered around zero. The Q-Q plot shows that the residual points are all close along the diagonal line, which shows a good, positive linear alignment. These graphs suggest that the normality assumption for ANOVA is satisfied for this dataset allowing us to move onto interpreting the ANOVA results.
+
+### Equal Variances
+```{r}
+# combine Vaccine & Age_Group into a single factor
+data$Group <- interaction(data$Vaccine, data$Age_Group)
+# make boxplot
+boxplot(Antibody_Titer ~ Group, data = data,
+        main = "Antibody Titers by Vaccine and Age Group",
+        xlab = "Vaccine Type & Age Group",
+        ylab = "Antibody Titer",
+        col = c("purple", "blue", "green", "yellow"),
+        names = c("A-Young", "A-Elderly",
+                  "B-Young", "B-Elderly"))
+# use levenes test 
+library(car)
+leveneTest(Antibody_Titer ~ Vaccine_Type * Age_Group, data = data)
+```
+The boxplot shows the distribution of antibody titers across the four groups defined by Vaccine type (A or B) and Age Group (Young or Elderly). From the plot, Vaccine A appears to create slightly higher median antibody titers in the Elderly group compared to both Young groups, while Vaccine B shows similar median titers between both age groups. Levenes test also produced a p-value of 0.2746 indicating that the variances across samples are equal (One-way ANOVA in SPSS statistics). Overall, the variability within each group is relatively with no extreme outliers This visualization suggests that both the Vaccine type and Age Group may influence antibody response, but differences appear small.
+
+# Part 3: Performing the Two-Way ANOVA
+```{r}
+# fit model
+anova_model <- aov(Antibody_Titer ~ Vaccine_Type * Age_Group, data = data)
+# look at anova table
+summary(anova_model)
+```
+### Is there a significant main effect of Vaccine_Type?
+The p-value is 0.145 which is greater than 0.05 so the effect of the variable Vaccine_Type is not statistically significant. The vaccine type does not influence antibody titers. 
+### Is there a significant main effect of Age_Group?
+There p-value for the variable Age-Group is 0.610 which is higher than 0.05 so the effect of this variable is not statistically significant. There is no significant difference in titers across age groups.
+### Is there a significant interaction effect between Vaccine_Type and Age_Group?
+The p-value for the interaction of the variables Vaccine_Type and Age_Group is 0.561 which is greater than 0.05. This means the effect of vaccine type and antibody titers do not depend on age group.
+### Assumptions
+No assumptions were violated so no correctional information is needed.
+
+# Part 4: Discussion (200–300 words)
+### Which factors significantly influenced the immune response? Did the interaction between vaccine type and age group affect the antibody titer? Discuss how your findings might inform real-world vaccination strategies.
+Based on the two-way ANOVA, neither variables Vaccine_Type or Age_Group had a statistically significant effect on the antibody titers. The main effect of Vaccine_Type gave a p-value of 0.145, meaning that the type of vaccine given didn't significantly influence the participant’s immune response in the study. Also, the Age_Group variable produced a p-value of 0.610, suggesting that differences in antibody titer values were not statistically significant between younger and older participants. The interaction between Vaccine_Type and Age_Group was also non-significant as the interaction gave a p-value of 0.561, suggesting that the effect of vaccine type on the antibody titers doesn’t depend on the age group. Essentially, the combination of age group and vaccine type did not produce any differential effects on the immune response in the participants of the study. 
+These findings suggest that for the vaccines and population studied, immune responses were consistent across both age groups and vaccine types. This information could be valuable for policy makers and public health strategies, as the results indicate that the vaccines under consideration may produce similar results in antibody responses regardless of age. This supports vaccination campaigns that are broader without the need for age-specific formulations or dosing strategies. This means there would be fewer vaccinations required for one condition when the vaccine works across various demographics. However, the study’s sample size and population characteristics are small, limiting generalizability. Further research could investigate other demographic factors such as gender, race, or longer-term antibody persistence. 
+Overall, the lack of significant interaction effects across all groups indicate that both vaccines are similarly effective across the tested age groups. This simplifies vaccination recommendations and highlights the importance of ensuring vaccines are applicable across the entire population rather than requiring more vaccines that target specific groups for differential dosing or prioritization. 
+
+### References
+- Laerd Statistics. (n.d.). One-way ANOVA in SPSS statistics. One-way ANOVA in SPSS Statistics - Step-by-step procedure including testing of assumptions. https://statistics.laerd.com/spss-tutorials/one-way-anova-using-spss-statistics.php

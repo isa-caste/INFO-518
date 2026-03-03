@@ -1,0 +1,59 @@
+---
+title: "Part 1, Week 5 Homework"
+author: "Isabella Castellano"
+date: "2025-10-1"
+output: 
+  pdf_document:
+    latex_engine: xelatex
+---
+### Part 1  
+```{r}
+### Exercise 1
+ans_1 <- round((dpois(18, lambda = 20)), 4)
+print(paste("The probability that the public health hotline will receive exactly 18 calls tomorrow is", ans_1))
+```
+#### Exercise 1 Interpretation:  
+The probability that tomorrow the public health hotline will receive exactly 18 calls is 0.084, or 8.44% based on the fact that they receive 20 calls per day,
+
+```{r}
+### Exercise 2
+ans_2 <- round((dpois(8, lambda = 5)), 4)
+print(paste("The probability that 8 patients will arrive at the ER in the next hour is", ans_2))
+```
+#### Exercise 2 Interpretation:  
+Based on the fact that the ER gets an average of 5 patients per hour, the probability that 8 patients will arrive in the next hour is 0.0653 or 6.53%. This means the chance of 8 patients arriving in the next hour is very low.
+
+```{r}
+### Exercise 3
+ans_3 <- round(ppois(35, lambda = 40), 4)
+print(paste("The probability that at most 35 people enter the next hour is", ans_3))
+```
+#### Exercise 3 Interpretation:  
+From this probability we can say that the chance at most 35 people will enter the cafeteria in the next hour is 0.2424, or 24.24% based on the fact that about 40 people enter every hour on average.
+
+```{r}
+### Exercise 4
+ans_4 <- round(ppois(7, lambda = 5, lower.tail = FALSE), 4)
+print(paste("The probability that at least 8 requests occur tomorrow is", ans_4))
+```
+#### Exercise 4 Interpretation:  
+Based on the knowledge that a community center averages 5 first aid requests per day the probability that at least 8 requests will occur tomorrow is 0.1334, or 13.34%, meaning that the chance of at least 8 requests is fairly low.
+
+```{r}
+### Exercise 5
+#A poison control center averages 20 calls per day. 
+ans_5 <- round(ppois(22, lambda = 20) - ppois(17, lambda = 20), 4)
+print(paste("The probability that between 18 and 22 calls are received tomorrow is", ans_5))
+```
+#### Exercise 5 Interpretation:  
+This probability tells us that the chance a poison control center will receive between 18 and 20 calls tomorrow, based on the fact that they receive 20 calls a day on average, is  0.4236 or 42.36% This means that its fairly likely they could receive 18-20 calls tomorrow.
+
+```{r}
+### Exercise 6
+mean <- 80
+std_dev <- sqrt(144)
+ans_6 <- round((pnorm(100, mean, std_dev) - pnorm(90, mean, std_dev)), 4)
+print(paste("The probability that a randomly selected male from this population is a mild hypertensive, assuming that DBP is normally distributed is", ans_6))
+```
+#### Exercise 6 Interpretation:  
+Based on the knowledge that mild hypertensive is defined as having a diastolic blood pressure between 90 and 100 mmHg, the probability that a randomly selected male from this population is mildly hypertensive, is 0.1545, or 15.24%. This means that the chance of selecting someone from this population is fairly low.

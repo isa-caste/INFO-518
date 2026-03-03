@@ -1,0 +1,297 @@
+---
+title: "Homework Week 8"
+author: "Isabella Castellano"
+date: "2025-10-25"
+output:
+  pdf_document:
+    latex_engine: xelatex
+  html_document: default
+---
+# Exercise 1
+## Part 1
+### 1)This confidence interval is not valid since we do not know if the population distribution of the ER wait times is nearly Normal: 
+This would be false. The sampling distribution of the sample mean would be approximately due to the central limit theorem, even if the true population is skewed. Outlines that are very large have the potential to cause issues but in this case, n = 64 is a  sufficiently large size.
+
+### 2) We are 95% confident that the average waiting time of these 64 emergency room patients is between 128 and 147 minutes: 
+This would also be false. The sample mean is just a fixed number and the confidence interval is an interval estimate for the population mean. It is not a probability statement about the sample mean that's already been recorded. 
+
+### 3) We are 95% confident that the average waiting time of all patients at this hospital’s emergency room is between 128 and 147 minutes: 
+This would be true. This is the correct interpretation, that an interval was produced that with 95% confidence it captures the true population mean waiting time. 
+
+### 4) 95% of random samples have a sample mean between 128 and 147 minutes: 
+This statement is false. Here, 95% refers to the frequency that the confidence method produces with intervals containing the true mean.
+
+### 5) A 99% confidence interval would be narrower than the 95% confidence interval since we need to be more sure of our estimate: 
+This would also be false. It would be better to use a wider interval for more confidence. A 99% confidence interval is wider than a 95% confidence interval.
+
+### 6) The margin of error is 9.5 and the sample mean is 137.5: 
+This would be true. The midpoint it 137.5 because (128+147)/2 = 137.5. The margin of error is 9.5 because 147-137.5 = 9.5
+
+## Part 2
+### 1) A local newspaper claims that the average waiting time at this ER exceeds 3 hours. Is this claim supported by the confidence interval? Explain your reasoning: 
+This claim would not be supported by the confidence interval. The confidence interval is from 128 to 147 minutes which is less than 180 minutes. So, this interval doesn't support the statement that the mean is longer than 180 minutes.
+
+### 2) The Dean of Medicine at this hospital claims the average wait time is 2.2 hours. Is this claim supported by the confidence interval? Explain your reasoning:
+This claim would be supported by the confidence interval. This is because 132 does lie within the 95% confidence interval from 128 to 147. The data is consistent with the Dean's claim.
+
+### 3) Without actually calculating the interval, determine if the claim of the Dean would be supported based on a 99% confidence interval: 
+The Dean's claim would be supported on a 99% confidence interval. This is because the 99% confidence interval would be wider than a 95% confidence interval. This means any value within the 95% confidence interval would also be inside the 99%  confidence interval.
+
+# Exercise 2
+```{r}
+### Task 1
+# H0: The true average dry weight of plants in the control group is 5 grams.
+# Ha: The true average dry weight of plants in the control group is different from 5 grams, 
+# whether that be higher or lower than 5.
+### Task 2
+# Load the built-in dataset
+data(PlantGrowth)
+# Extract control group weights
+control <- subset(PlantGrowth, group == "ctrl")$weight
+summary(control)
+mean(control)
+hist(control, main = "Control Group Weights", xlab = "Weight (grams)",col = "green")
+# 1) What is the sample mean? - The sample mean is 5.032 grams.
+# 2) Does the distribution appear approximately symmetric or skewed? 
+# - The distribution seems to be fairly symmetric with no visible extreme outliers.
+### Task 3
+# 1) Are the plant weight measurements independent of each other? Explain your reasoning. - 
+# The plant weight measurements are independent since each plant was grown separately.
+shapiro.test(control)
+hist(control, probability = TRUE, col = "purple")
+lines(density(control), col = "black", lwd = 2)
+# Interpretation:
+# The Shapiro–Wilk test gave p = 0.7475 (> 0.05).
+# We fail to reject H0 and conclude the control group’s weights are approximately normal.
+### Task 4
+t.test(control, mu = 5)
+### Task 5
+# 1) What is the p-value, and what does it tell you?
+# - The p-value is 0.8661 which is greater than 0.05.  
+# 2) At the 5% significance level, do you reject or fail to reject H0? 
+# - Here we would fail to reject the null hypothesis.
+# 3) What do the results imply about whether the control group’s mean weight differs from 5 grams? 
+# - The results imply that there's no significant evidence to support that the mean plant weight
+# in the control groups is a different value than 5 grams.
+### Task 6
+## ctrl vs trt1
+# H0: mu control = mu treatment 1
+# Ha: mu control != mu treatment 1
+t.test(weight ~ group, data = subset(PlantGrowth, group %in% c("ctrl", "trt1")))
+# Interpretation - 
+# The p-value is 0.2504 which is greater than 0.05 so we fail to reject the null hypothesis. 
+# This means theres not a significant difference in plant mean weight in control and treatment 1.
+## ctrl vs trt2
+# H0: mu control = mu treatment 2
+# Ha: mu control != mu treatment 2
+t.test(weight ~ group, data = subset(PlantGrowth, group %in% c("ctrl", "trt2")))
+# Interpretation 
+# - The p-value is 0.0479 which is less than 0.05 so we reject the null hypothesis. 
+# This means that there is a significant difference in control and treatment 2. 
+```
+
+# Exercise 3
+```{r}
+### Task 1
+# H0: The real average sepal length is the same for Iris setosa and Iris versicolor.
+# Ha: The real average sepal length is different for Iris setosa and Iris versicolor.
+### Task 2
+# Load the built-in iris dataset
+data(iris)
+# Create two numeric vectors: Sepal.Length for each species
+setosa <- subset(iris, Species == "setosa")$Sepal.Length
+versicolor <- subset(iris, Species == "versicolor")$Sepal.Length
+# Summary statistics
+summary(setosa)
+summary(versicolor)
+# Boxplot
+boxplot(setosa, versicolor,
+        names = c("Setosa", "Versicolor"),
+        main = "Sepal Lengths of Iris Setosa vs Versicolor",
+        ylab = "Sepal Length (cm)",
+        col = c("purple", "green"))
+# Which species appears to have longer sepals on average?-
+# The Iris versicolor seems to have longer sepals than Iris setosa on average.
+### Task 3
+# Is each flower measurement independent of the others? 
+# - Yes, each flower in the dataset was measured separately so the observations are independent. 
+shapiro.test(setosa)
+shapiro.test(versicolor)
+par(mfrow=c(1,2))
+hist(setosa, main="Setosa Sepal Length", col="purple", xlab="Length (cm)")
+hist(versicolor, main="Versicolor Sepal Length", col="blue", xlab="Length (cm)")
+var.test(setosa, versicolor)
+# The p-value is 0.008657, which is less than 0.05, so we fail to reject the null hypothesis
+# meaning both groups have equal variances.
+### Task 4
+t.test(setosa, versicolor, var.equal = TRUE)
+### Task 5
+# 1)What is the p-value, and what does it tell you? 
+# - The p-value < 2.2e-16 which is less than 0.05, so we reject the null hypothesis.
+# 2) At the 5% significance level, do you reject or fail to reject H0?
+# -  We reject the null hypothesis  meaning there's no significant difference in mean sepal length 
+# between both plants. 
+# 3) What does this mean about the difference in average
+# sepal lengths between Iris setosa and Iris versicolor? 
+# - This would mean that on average iris versicolor has longer sepans than iris setosa.
+### Task 6
+versicolor <- subset(iris, Species == "versicolor")$Sepal.Length
+virginica <- subset(iris, Species == "virginica")$Sepal.Length
+t.test(versicolor, virginica, var.equal = TRUE)
+# Compare Iris versicolor and Iris virginica. 
+# Are their mean sepal lengths significantly different? 
+# - From this test the p-value is 1.725e-07 which is less than 0.05 so we can conclude 
+# that the sepal lengths are not significantly different. 
+```
+
+# Exercise 4
+```{r}
+### Task 1
+# H: The average tooth length in guinea pigs receiving orange
+# juice is the same as that in those receiving ascorbic acid.
+# Ha: The average tooth length in guinea pigs receiving 
+# orange juice is greater than that in those receiving ascorbic acid.
+### Task 2
+# Load the dataset
+data(ToothGrowth)
+# Create subsets for each supplement type
+OJ <- subset(ToothGrowth, supp == "OJ")$len
+VC <- subset(ToothGrowth, supp == "VC")$len
+# Boxplot
+boxplot(len ~ supp, data = ToothGrowth,
+        col = c("green", "blue"),
+        main = "Tooth Length by Supplement Type",
+        xlab = "Supplement Type", ylab = "Tooth Length (µm)")
+# Based on the boxplot the guinea pigs using orange juice as their supplement seem to 
+# have a greater result in tooth length. 
+### Task 3
+# Are the observations independent? - Each guinea pig is measured once, so the observations are independent.
+shapiro.test(OJ)
+shapiro.test(VC)
+# Since both p-values are greater 0.05, we fail to reject H0, # meaning both groups are approximately normal.
+par(mfrow=c(1,2))
+hist(OJ, main="OJ Group", col="blue", xlab="Tooth Length")
+hist(VC, main="VC Group", col="purple", xlab="Tooth Length")
+# Both distributions appear to be slightly skewed with some 
+# outliers in the OJ group and a wider distribution in the VC group.
+### Task 4
+t.test(OJ, VC, alternative = "greater", var.equal = TRUE)
+### Task 5
+# 1) What is the p-value, and what does it tell you? 
+# - The p-value is 0.0302 which is less than 0.05 so wed reject the null hypothesis. 
+# 2) At the 5% significance level, do you reject or fail to reject H0? 
+# - We'd reject the null hypothesis.
+# 3) What does this result mean about the effect of orange juice on tooth growth compared to vitamin C?
+# - This means there is sufficient evidence to say that guinea pigs who drink orange juice have higher mean tooth
+# growth than guinea pigs who drink absorbic acid.
+### Task 6
+means <- c(mean(OJ), mean(VC))
+barplot(means, names.arg = c("OJ", "VC"),
+        col = c("blue", "purple"),
+        ylab = "Mean Tooth Length (µm)",
+        main = "Average Tooth Length by Supplement Type")
+# Interpretation 
+# - The bar plot shows that the OJ group has a slightly higher mean than the VC group, 
+# supporting earlier testing that showed the guinea pig group that drank orange juice had greater tooth growth 
+```
+
+# Exercise 5
+```{r}
+### Task 1
+# H0: mu1 = mu2, There is no difference in mean sleep increase between Drug 1 and Drug 2.
+# Ha: mu2 > mu1, The mean increase in sleep from Drug 2 is greater than that from Drug 1.
+### Task 2
+# Load dataset
+data(sleep)
+# Boxplot
+boxplot(extra ~ group, data = sleep,
+        names = c("Drug 1", "Drug 2"),
+        col = c("green", "blue"),
+        main = "Increase in Sleep by Drug Type",
+        ylab = "Extra Hours of Sleep")
+# Based on the boxplot, which drug appears to result in a greater increase in sleep? 
+# - Drug 2 seems to have a greater increase in sleep.
+### Task 3
+drug1 <- sleep$extra[sleep$group == 1]
+drug2 <- sleep$extra[sleep$group == 2]
+diff <- drug2 - drug1
+# Shapiro–Wilk test for normality
+shapiro.test(diff)
+# The p-value is 0.03334 which is greater than 0.05, so we fail to reject the null hypothesis.
+# This means that the differences in means are normally distributed. 
+# Histogram of differences
+hist(diff,
+     main = "Histogram of Sleep Differences (Drug2 - Drug1)",
+     xlab = "Difference in Extra Sleep (hours)",
+     col = "green",
+     border = "blue")
+# Q-Q plot (Quantile–Quantile Plot)
+qqnorm(diff,
+       main = "Q–Q Plot of Differences")
+qqline(diff, col = "purple", lwd = 2)
+# The histogram is slightly right skewed, suggesting the distribution is not normal.
+### Task 4
+wilcox.test(drug2, drug1, paired = TRUE, alternative = "greater")
+# The p-value is 0.004545 which is less than 0.05, so we'd reject the null hypothesis. 
+# This means drug 2 does significantly increase sleep more than drug 1.
+### Task 5
+# 1) What is the p-value, and what does it tell you? 
+# - The p-value is 0.004545 which is less than 0.05, so we'd reject the null hypothesis
+# 2) At the 5% significance level, do you reject or fail to reject H0? 
+# - At the 5% significance level we would reject the null hypothesis.
+# 3) What does this result mean about the effect of Drug 2 compared to Drug 1?
+# - This means drug 2 does significantly increase sleep more than drug 1 with drug two having a higher average mean 
+# than drug 1.
+### Task 6
+means <- tapply(sleep$extra, sleep$group, mean)
+barplot(means,
+        names.arg = c("Drug 1", "Drug 2"),
+        col = c("green", "blue"),
+        ylab = "Mean Extra Sleep (hours)",
+        main = "Mean Sleep Increase by Drug Type")
+# From this overall analysis we can conclude that the average sleep increases higher from effects of drug 1 than drug 2.
+# There is sufficient statistical evidence supporting the claim that drug 2 is more effective than drug 1.
+```
+
+# Exercise 6
+```{r}
+### Task 1
+# H0: p = 0.50, The true proportion of manual-transmission cars is 0.5.
+# Ha: p != 0.50, The true proportion of manual-transmission cars is not 0.5.
+### Task 2
+# Load data
+data(mtcars)
+# Define successes (manual) and sample size
+x <- sum(mtcars$am == 1)  # number of manual cars
+n <- nrow(mtcars)         # total cars
+# Calculate sample proportion
+table(mtcars$am)
+barplot(table(mtcars$am),
+        names.arg = c("Automatic", "Manual"),
+        col = c("green", "purple"),
+        main = "Counts of Transmission Type",
+        ylab = "Number of Cars")
+#  Based on the bar plot and the sample proportion, does the data appear consistent with the claim p = 0.50?
+# - The data does seem to be consistent with the claim p = 0.50.
+### Task 3
+# Each car in the dataset was measured independently. 
+# When we check if both np and n(1-p) are greater than or equal to 10 we see that np = 32*0.5=16 and n(1-p) = 16 
+# so theyre both greater than 10. Based on this we can run a one-sample proportion test
+### Task 4
+# Using prop.test
+prop.test(x = x, n = n, p = 0.5, alternative = "two.sided", correct = FALSE)
+### Task 5
+# 1) State the test you used (prop.test and/or binom.test) and report the p-value. 
+# - A one-sample proportion test was ran and the p-value was 0.2888 which is greater than 0.05.
+# 2) At alpha = 0.05, do you reject or fail to reject H0? 
+# - Because the p-value is greater than 0.05 we fail to reject the null hypothesis.
+# 3) Provide a contextual conclusion about the proportion of manual cars. 
+# - This means that there is not enough sufficient statistical evidence to conclude that the true 
+# proportion of manual cars is different from 50%. The data is consistent with the manufacturers original claim 
+# that half the cars are manual. 
+# 4) Report the 95% confidence interval for p from your chosen test and interpret it. 
+# - The 95% confidence interval is from 0.2551963  to 0.5773998. 
+# This interval suggests that the true population of manual cars is between about 25% and 57%,
+# which is true since 0.5 would be 50%, lying between both values.
+```
+

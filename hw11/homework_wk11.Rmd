@@ -1,0 +1,150 @@
+---
+title: "Homework Week 11"
+author: "Isabella Castellano"
+date: "2025-11-12"
+output: pdf_document
+---
+# Part 1: Exploring and Cleaning the Data
+```{r}
+# load data
+data <- read.csv("C:/Users/icwin/OneDrive - Indiana University/INFO-B 518 Statistics/Homework/yrbss.csv")
+# view structure & summary
+str(data)
+summary(data)
+# get counts of NA values in relavent variables
+sum(is.na(data$grade))
+sum(is.na(data$helmet_12m))
+sum(is.na(data$physically_active_7d))
+sum(is.na(data$weight))
+# clean the data
+clean_data <- na.omit(data)
+# see number of rows removed by viewing dimensions of both datasets
+dim(data)
+dim(clean_data)
+# view structure & summary of cleaned data
+str(clean_data)
+summary(clean_data)
+```
+After summing the number of NA values in the relevant variables it was found that grade had a little less than 100 NA values, helmet_12m and physically_active_7d had between 250-350 NA values, and weight had about 1,000 NA values
+After utilizing the na.omit function, 8351 rows remained, meaning 5232 rows were removed but zero columns removed.
+
+# Part 2: Is Helmet Usage Independent of Grade?
+```{r}
+# make subsets to get rid of answers
+cleanData2 <- subset(clean_data, tolower(helmet_12m) != "did not ride")
+cleanData2 <- subset(clean_data, tolower(grade) != "other")
+# make contingency table from variables
+con_table <- table(cleanData2$grade, cleanData2$helmet_12m)
+# compute proportions by grade (row proportions)
+p_by_grade <- prop.table(con_table, margin = 1)
+# transpose differently: so helmet_12m categories are now groups on the x-axis
+barplot(
+  p_by_grade,                
+  beside = TRUE,
+  col = c("purple", "blue", "green", "yellow"),  
+  legend.text = rownames(p_by_grade),         
+  args.legend = list(
+    x = "top",
+    bty = "n",
+    horiz = TRUE,
+    inset = c(0, -0.1)),
+  main = "Proportion of Grades within Each Helmet Use Category",
+  xlab = "Helmet Use Category",
+  ylab = "Proportion (of respondents)")
+```
+### Interpretation
+The barplot suggests a possible association between grade level and helmet use behavior — particularly that younger students in grade 9 might be somewhat less likely to wear helmets and more likely to report “never” using one, while older students in grades 10–12 are more often in the “did not ride” group. However, the overall pattern indicates that low helmet use is common across all grades.
+
+### Research question
+Do students in different grades show different patterns of helmet use while riding a bicycle?
+
+### Hypotheses
+H0: Helmet use and grade level are independent. The proportion of students in each helmet-use category is the same across grades.
+Ha: Helmet use and grade level are not independent. The pattern of helmet use differs across 
+
+### Statistical Test
+Because both variables, grade level and helmet use category, are categorical, the appropriate test is a Chi-square test of independence. Each observation is only counted once.
+```{r}
+chisq.test(con_table)$expected
+```
+From the expected counts it can be noted that all of them are greater then 5. The data meets all the required assumptions.
+```{r}
+# chi-square test
+chi_test <- chisq.test(con_table)
+chi_test
+```
+### Interpretaion of findings
+The test statistic is 149.36, the degrees of freedom is 15, and the p-value is 2.2e-16. From this, we can reject the null hypothesis and conclude that there is a statistical significance between grade level and helmet usage. This suggests that students in different grades tend to have difference usages in helmet wearing. This information could be beneficial for schools to implement targeted safety programs for specific grades.
+
+# Part 3: Do Grades Differ in Physical Activity?
+```{r}
+# filter for grades 9, 10, 11, & 12
+grade_data <- clean_data[clean_data$grade %in% c(9, 10, 11, 12), ]
+# Boxplot of physical activity by grade
+boxplot(grade_data$physically_active_7d ~ grade_data$grade,
+        main = "Physical Activity Across Grades",
+        xlab = "Grade",
+        ylab = "Number of Physically Active Days per Week",
+        col = c("red","orange","lightpink","yellow"))
+```
+### Interpretation
+The boxplot show how the number of physically active days per week varies across grades 9–12. The plot suggests that physical activity levels are pretty consistent regardless of grade.
+
+### Research question
+Do students in different grades differ in the number of days they are physically active each week?
+
+### Hypotheses
+H0: The mean number of physically active days is the same across grades. There's no difference in number of physically active days across grades 9 through 12
+Ha: At least one grade has a mean number of physically active days different from the others.
+
+### Statistical Test
+Each student's response is independent. The distribution of physically active days for each grade is not normal, this was verified by the Shapiro-Wilk test.
+The residuals from the anova test are plotted to view further into th non-normality of the distribution of the data.
+```{r}
+anova <- aov(physically_active_7d ~ grade, data = grade_data)
+anova
+resid <- residuals(anova)
+# qq plot of ANOVA residuals
+qqnorm(resid,
+       main = "Q-Q Plot of ANOVA Residuals",
+       ylab = "Residual Quantiles",
+       xlab = "Theoretical Normal Quantiles",
+       pch = 19,
+       col = "blue")
+qqline(resid, col = "purple", lwd = 2)
+shap <- shapiro.test(sample(resid, 5000))
+shap
+```
+To account for non-normal distribution a Kruskal-Wallis test is used in place of ANOVA
+```{r}
+# Kruskal-Wallis test
+k_test <- kruskal.test(physically_active_7d ~ grade, data = grade_data)
+k_test
+```
+### Interpretation
+The chi-squared value is 52.074, the degrees of freedom is 3, and the p-value = 2.888e-11. From this we can reject the null hypothesis and conclude that there is a significant difference in the number of physically active days across grades. From these results it would be beneficial for schools to integrate targeted program for specific grades to encourage regular physical activity throughout high school.
+
+# Part 4: What Is the Relationship Between Physical Activity and Weight?
+```{r}
+# get rid of rows with missing values
+weight_data <- clean_data[!is.na(clean_data$physically_active_7d) & !is.na(clean_data$weight), ]
+plot(weight_data$physically_active_7d, weight_data$weight,
+     main = "Weight vs. Physically Active Days",
+     xlab = "Number of Physically Active Days per Week",
+     ylab = "Weight (lbs)",
+     pch = 19,
+     col = "green")
+# Fit and add regression line
+model <- lm(weight ~ physically_active_7d, data = weight_data)
+abline(model, col = "blue", lwd = 2)
+```
+### Scatter plot Interpretation
+From the scatter plot it can be seen that the relationship appears very weak. The visualization does not suggests a meaningful association between physical activity and weight.
+
+### Research question
+Is there a linear relationship between the number of days students are physically active and their weight?
+```{r}
+summary(model)
+```
+### Interpretation
+The slope is 0.2678, the intercept is  67.03, the p-value is 0.000234, the R-squared value is 0.00162. From this it can be concluded that the model does not have a very good fit on this data. While there is a detectable relationship, physically active days alone may not be a meaningful predictor of student weight. Weight can be influenced by many factors such as diet, genetics, lifestyle, age, etc. A weak association reveals the complexity of weight and what influences it.

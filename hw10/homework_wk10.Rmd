@@ -1,0 +1,115 @@
+---
+title: "Association Between WHO Region and Youth Tobacco Use"
+author: "Isabella Castellano"
+date: "2025-11-05"
+output: pdf_document
+---
+### Introduction 
+The Global Youth Tobacco Survey (GYTS) is part of the Global Tobacco Surveillance System (GTSS), developed by the Centers for Disease Control and Prevention (CDC) and the World Health Organization (WHO) to monitor tobacco use among adolescents worldwide. Tobacco use remains one of the leading causes of preventable morbidity and mortality, and early initiation significantly increases long-term health risks. The GYTS dataset provides both global and regional perspectives, enabling meaningful comparisons and identification of vulnerable subgroups. The collection of data was done in multiple countries over many years. The data includes information on smoking prevalence, types of tobacco products used, etc. The survey has chosen to focus on adolescents to captures a critical stage in the life course when lifelong health behaviors are often established. This dataset an invaluable resource for research, policy evaluation, and health promotion strategies.(Centers for Disease Control and Prevention, National Center for Health Statistics, 2017–2018)
+
+### Research Question 
+The purpose of this analysis is to see whether region of residence is associated with current tobacco use among youth respondents.
+So, my research question is:
+Is there a statistically significant relationship between WHO region and tobacco use among youth respondents in the GTSS dataset?
+
+### Dataset Description
+The GYTS dataset contains 27 variables and over 30,000 observations offering a balanced set of demographic, behavioral, exposure, and attitudinal indicators. The most significant demographic variables include Country, Year, Sex, and Age Group. From this list, the country region was selected for further analysis. It is important to note that the country region variable was selected over the standard country variable since there are over 100 countries recorded in the dataset. 
+
+### Variable Descriptions
+The two variables chosen for the chi-square test are WHO_Region and Indicator. As previously stated the WHO_region variable categorizes the global region of where the survey data was collected. From this variable we can see if certain global regions have a higher use of youth tobacco use. The options for this variable are African Region, Eastern Mediterranean Region, European Region, Region of the Americas, South-East Asia Region, and Western Pacific Region. The Indicator variable has many measurements related to youth tobacco exposure, so the option of “Percentage of youth who currently use any tobacco products” was selected because it represents current tobacco use among all types of products, providing a comprehensive outcome measure.
+
+### Data Summaries & Visualizations
+For data pre-processing, the dataset was first filtered to only include observations from our selection Indicator option.  
+
+Since the analysis focuses on regional differences, the data was then aggregated by the WHO_Region column. For each region, counts of “Yes” and “No” were summed across all countries within that region to create a region-level contingency table. This aggregation creates some imbalances because regions with higher populations will have higher counts and smaller regions will have lower counts.  
+
+The Sample_Size column was originally a character variable containing commas like "1,899". To calculate counts of respondents in each category, numeric operations were needed so Sample_Size was converted to numeric using the as.numeric() function.   
+
+Also the Data_Value column has a percentage of respondents in each country who currently use tobacco. To create a contingency table good enough for a chi-square test, the percentages needed to be converted into absolute counts. This was done using the round() function for "Yes" and "No" options.
+
+Before performing the Chi-Square Test, it was confirmed that each observation is independent, categories are mutually exclusive, and expected counts in all cells exceed 5, meeting the test’s assumptions.
+
+Figures 1, the bar plot of regions by entry, shows an abundance of entries mostly in the European Region, followed by the Region of the Americas, while South-East Asia and the African Region have relatively fewer entries. Figure 2 shows that most of the respondents report no overall usage of tobacco.
+```{r}
+# load in data & view
+data <- read.csv("C:/Users/icwin/OneDrive - Indiana University/INFO-B 518 Statistics/Project/Global_Youth_Tobacco_Survey.csv")
+# create frequency tables for both categories
+table(data$WHO_Region)
+# table(data$Indicator) -> over 100 options, too big
+# filter for the wanted indicator
+tobacco_data <- subset(data, Indicator == "Percentage of youth who currently use any tobacco products")
+# convert Sample_Size to numeric variable
+tobacco_data$Sample_Size <- as.numeric(gsub(",", "", tobacco_data$Sample_Size))
+# compute counts
+tobacco_data$Yes <- round(tobacco_data$Data_Value * tobacco_data$Sample_Size / 100)
+tobacco_data$No <- tobacco_data$Sample_Size - tobacco_data$Yes
+# create contingency table
+tab <- aggregate(cbind(Yes, No) ~ WHO_Region, data=tobacco_data, sum)
+rownames(tab) <- tab$WHO_Region
+tab <- tab[, c("Yes", "No")]
+tab
+```
+### Chi-square test Results & Interpretation
+Null Hypothesis (H0): WHO region is independent of current tobacco use.
+Alternative hypothesis (Ha): WHO region is associated with current tobacco use.
+```{r}
+# do chi-square test
+chi <- chisq.test(tab)
+chi
+chi$statistic # chi-square statistic
+chi$parameter # degrees of freedom
+chi$p.value # p-value
+chi$expected # expected counts
+chi$observed # observed counts
+```
+### Discussion
+The chi-square test showed a significant association between WHO region and youth tobacco use with the p-value being 2.2e-16 which is much less than 0.05. This means there is enough statistical evidence to reject the null hypothesis. From this we can say that youth tobacco has a high association between WHO region. The with the European Region has the highest counts and South-East Asia has the the lowest. This was previously highlighted in Figure 1, with the European region having the highest bar. This visualization illustrates both the distribution of respondents and the prevalence of tobacco use, supporting the patterns observed in the chi-square analysis.
+
+### Reflection
+These results highlighted the need for region-specific public health interventions. From these results further studies may investigate further into regions with high youth tobacco use. Some limitations include uneven sample sizes which may lead to over or under representation of populations and survey-based reporting which may not truthfully capture true tobacco usage among the youth.
+
+### Conclusion
+Youth tobacco use differs significantly by WHO region. Targeted interventions should be implemented considering this localized context. This would be essential to effectively reduce tobacco use among the youth as this would decrease negative health habits in early stages of life to hopefully prolong the age of living.
+
+### References
+Centers for Disease Control and Prevention. (2025). Global Tobacco Surveillance System (GTSS) – Global Youth Tobacco Survey (GYTS) [Data set]. U.S. Department of Health and Human Services.
+https://data.cdc.gov/Global-Survey-Data/Global-Tobacco-Surveillance-System-GTSS-Global-You/57qw-ifet/about_data
+
+## Appendix
+### Figure 1: total respondents barplot
+```{r}
+library(dplyr)
+# Summarize by region
+region_data <- tobacco_data %>%
+  group_by(WHO_Region) %>%
+  summarize(
+    Yes = sum(Yes, na.rm = TRUE),
+    No = sum(No, na.rm = TRUE),
+    Total = sum(Sample_Size, na.rm = TRUE))
+par(mar = c(8, 6, 4, 2))
+barplot(region_data$Total,
+        names.arg = region_data$WHO_Region,
+        col = rainbow(nrow(region_data)),
+        las = 2,
+        cex.names = 0.8,
+        main = "Total Respondents by WHO Region",
+        ylab = "Number of Respondents",
+        ylim = c(0, max(region_data$Total) * 1.1),
+        cex.lab = 1,
+        cex.axis = 0.8)
+```
+
+### Figure 2: stacked yes/no barplot
+```{r}
+par(mar = c(6, 4, 4, 2))
+bp <- barplot(t(as.matrix(region_data[, c("Yes", "No")])),
+              beside = FALSE,
+              col = c("green", "red"),
+              legend.text = c("Yes", "No"),
+              main = "Youth Tobacco Use by WHO Region",
+              ylab = "Number of Respondents",
+              ylim = c(0, max(region_data$Total) * 1.1),
+              xaxt = "n")
+text(x = bp, y = par("usr")[3] - 0.5, labels = region_data$WHO_Region,
+     srt = 30, adj = 1, xpd = TRUE)
+```

@@ -1,0 +1,78 @@
+---
+title: "Homework Week 12"
+author: "Isabella Castellano"
+date: "2025-11-19"
+output:
+  pdf_document: default
+  html_document: default
+---
+## Part 1: Data Exploration
+This dataset was created to monitor tobacco use among adolescents worldwide, It contains 27 variables and over 30,000 observations offering a balanced set of demographic, behavioral, exposure, and attitudinal indicators. This dataset serves as a valuable source for research, policy evaluation, and health promotion strategies.(Centers for Disease Control and Prevention, National Center for Health Statistics, 2017–2018)
+```{r}
+# load data 
+data <- read.csv("C:/Users/icwin/OneDrive - Indiana University/INFO-B 518 Statistics/Project/Global_Youth_Tobacco_Survey.csv")
+clean_data <- na.omit(data)
+# drop value for uneeded sex values
+clean_data <- clean_data[clean_data$Sex != "Total", ]
+# see how many values were missing
+difference <- dim(data) - dim(clean_data) 
+difference
+summary(clean_data$WHO_Region)
+summary(clean_data$Data_Value)
+str(clean_data)
+```
+There were 5842 rows containing missing values. To handle this I used the na.omit() function.
+The dependent variable chosen here was the indicator for if the person uses tobacco products but we used the Data_Value variable for it to collect the amount of those utilizing or interacting with these products. The independent variables chosen were sex and global region, denoted as WHO_Region. These were chosen because socially both demographic factors may influence if the individual utilizes tobacco or not.
+
+## Part 2: Model building
+```{r}
+library(car)
+model <- lm(Data_Value ~ Sex + WHO_Region, data=clean_data)
+summary(model)
+```
+For the girl value, this means on average, girls have a Data_Value that is 3.16 percentage points lower than boys, & is statistically significant. The African Region, European Region, Americas, South-East Asia, & Western Pacific have significantly higher Data_Value—ranging from 3.6052 to 5.3243 percentage points higher. The Eastern Mediterranean Region shows a small, non-significant increase of 1.0955 which is not significant.
+
+## Part 3: Model evaluation
+Overall, the model is statistically significant with an F-statistic of 24.72 and a p-value of 2.2e-16. However the adjusted R-squared is 0.0087 which is very low, indicating that these predictors explain only a small portion of the variation in Data_Value. This model may not be the best fit for explaining variations in the data. 
+
+For the girl value, the p-value is 7.99e-14. For the European Region the p-value is 1.63e-13. For the Americas the p-value is 6.19e-15. For the South-East Asia Region the p-value is 4.35e-07. For the Western Pacific Region the p-value is 1.02e-0. All of these are statistically significant p-values meaning they all have an influence on the Data_value variable. For the Eastern Mediterranean Region the p-value is 0.165, meaning this is not a statistically significant p-value, and this variable does not influence on the Data_value variable much.
+```{r}
+# get residuals & fitted values
+residuals <- resid(model)
+fitted_values <- fitted(model)
+```
+The Residuals vs Fitted plot (Figure 1) shows vertical groupings of the data which suggests a minor issue with the linearity assumption, which may be because of the categorical predictors. The Q-Q plot (Figure 2) shows heavy tails, meaning there's a small deviation from normality. The residual spread is pretty consistent across fitted values, so homoscedasticity is mostly satisfied, although there's some clustering. The histogram (Figure 3) of the outcome variable shows right skew, which may also affect model assumptions. Overall, assumptions are largely reasonable with minor caveats.
+
+## Part 4: Report findings
+This regression analysis indicates that sex and global region both have a statistically significant association with Data_Value. On average, girls report about 3.16 percentage points lower tobacco use than boys. Most global regions such as Africa, Europe, Americas, South-East Asia, Western Pacific, all show higher Data_Value compared to the reference, while the Eastern Mediterranean Region is not significant. Overall, the model is statistically significant with a F-statistic of 24.72 and a p-value of 2.2e-16. However the model explains very little variance based on the adjusted R-squared score of 0.0087, suggesting the chosen predictors capture only a small portion of the variation in tobacco use. The outcome variable is right-skewed, and minor deviations from linearity and normality were observed, which were most likely due to categorical predictors and the data distribution. Some outliers are present. The regression confirms that sex and global region are associated with differences in tobacco use among adolescents, but its overall predictive power is low. Future analyses could improve the model by including additional behavioral, demographic, or socioeconomic factors to hopefully transform the skewed outcome variable, or explore more interaction effects.
+
+## References
+Centers for Disease Control and Prevention. (2025). Global Tobacco Surveillance System (GTSS) – Global Youth Tobacco Survey (GYTS) [Data set]. U.S. Department of Health and Human Services.
+https://data.cdc.gov/Global-Survey-Data/Global-Tobacco-Surveillance-System-GTSS-Global-You/57qw-ifet/about_data
+
+## Appendix
+Figure 1: Residuals plotted against Fitted Values
+```{r}
+# Plot residuals vs fitted values
+plot(fitted_values, residuals,
+     xlab = "Fitted Values",
+     ylab = "Residuals",
+     main = "Residuals vs Fitted Values",
+     pch = 19)
+abline(h = 0, col = "green", lwd = 2)
+```
+Figure 2: Q-Q Plot of Residuals
+```{r}
+# make normal Q-Q plot of residuals
+qqnorm(residuals,
+       main = "Normal Q-Q Plot of Residuals",
+       pch = 19)
+qqline(residuals, col = "green", lwd = 2)
+```
+Figure 3: Histogram of Data_Value values
+```{r}
+hist <- hist(clean_data$Data_Value, 
+             col = "purple", border = "black",
+             xlab = "Age", ylab = "frequency",
+             main = "Histogam of Data_Value")
+```

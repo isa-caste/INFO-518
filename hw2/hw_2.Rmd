@@ -1,0 +1,171 @@
+---
+title: "Homework 2"
+author: "Isabella"
+date: "`r Sys.Date()`"
+output: 
+  pdf_document:
+    latex_engine: xelatex
+---
+```{r}
+### Task 1
+# set up variables
+mu <- 26.4
+std_dev <- 5.8
+# calculate percentile
+percentile_97.5 <- qnorm(0.975, mean = mu, sd = std_dev)
+# round answer
+ans <- round(percentile_97.5, 3)
+print(paste("The age puts a woman in the upper 2.5% of the distribution is", ans))
+```
+### Task 1  
+From our results of 37.768, this means a woman must be about 37 years old to be in the upper 2.5% of maternal ages in this model. So about 2.5% of mothers are older than 37.
+
+```{r}
+### Task 2
+age_21 <- 1 - pnorm(21, mean = mu, sd = std_dev)
+# round answer
+ans_2 <- round(age_21, 3)
+print(paste("The proportion of women giving birth that are 21 years or older is", ans_2))
+```
+### Task 2  
+From the result of 0.824, this means that 82.4% percent of women giving birth are 21 or older in this model.
+
+```{r}
+### Task 3
+# set up variables
+mu <- 26.4
+std_dev <- 5.8
+# get z-scores 
+z_18   <- (18 - mu) / std_dev
+z_26.4 <- (26.4 - mu) / std_dev
+z_35   <- (35 - mu) / std_dev
+# round answers
+ans_18 <- round(z_18, 3)
+ans_26.4 <- round(z_26.4,3)
+ans_35 <- round(z_35, 3)
+print(paste("The z-score for age 18 is", ans_18))
+print(paste("The z-score for age 26.4 is", ans_26.4))
+print(paste("The z-score for age 35 is", ans_35))
+```
+### Task 3  
+Age 18 years is below the mean by 1.488 standard deviations.  
+Age 26.4 years is exactly the mean ,0, so it is average.  
+Age 35 years is above the mean by 1.483 standard deviations.  
+
+```{r}
+### Task 4
+# set up variables
+mu <- 26.4
+std_dev <- 5.8
+# calculate percentile
+percentile_90 <- qnorm(0.90, mean = mu, sd = std_dev)
+# round answer
+ans_3 <- round(percentile_90, 3)
+print(paste("The age that marks the top 10% is", ans_3))
+```
+
+
+```{r}
+### Task 5
+# set up variables
+mu <- 26.4
+std_dev <- 5.8
+# calculate percentiles
+percentile_10 <- qnorm(0.10, mean = mu, sd = std_dev)
+percentile_90 <- qnorm(0.90, mean = mu, sd = std_dev)
+# round answer
+ans_4 <- round(c(percentile_10, percentile_90), 3)
+print(paste("The central 80% interval of ages (from the 10th to the 90th percentile) is between these two numbers: "))
+print(paste(ans_4))
+```
+
+
+```{r}
+### Task 6
+# set up variables
+mu <- 26.4
+std_dev <- 5.8
+# calculate percentiles
+percentile_20_to_35 <- pnorm(35, mean = mu, sd = std_dev) - pnorm(20, mean = mu, sd = std_dev)
+# round answer
+ans_5 <- round(percentile_20_to_35, 3)
+print(paste("The proportion of mothers that are between 20 and 35 year of age is:", ans_5))
+```
+
+
+```{r}
+### Task 7
+# set up variables
+mu <- 26.4
+std_dev <- 5.8
+# calculate percentiles
+percentile_age_20 <- pnorm(20, mean = mu, sd = std_dev)
+# round answer
+ans_6 <- round(percentile_age_20, 3)
+print(paste("The percentage of births fall in this category is:", ans_6))
+```
+### Task 7  
+About 0.135 or 13.5% of births are for mothers under 20 years old. If a clinic is wanting to plan for allocating information and resources they should focus on supporting  prenatal care, education, and support services (e.g., counseling, teen-appropriate appointment times, and social support) for all teens/young adults.
+
+```{r}
+### Task 8
+# set up variables
+mu <- 26.4
+std_dev <- 5.8
+# calculate percentiles
+percentile_35 <- 1 - pnorm(35, mean = mu, sd =std_dev)
+# round answer
+ans_7 <- round(percentile_35, 3)
+print(paste("The fraction that qualifies for the “advanced maternal age” program at ages ≥ 35 is", ans_7))
+```
+### Task 8  
+The fraction of mothers that would qualify for this category is 0.069, or 6.9%, meaning 6.9% of mothers are 35 and older. For programs that want to target this population they should allocate specialized resources like higher-risk obstetric consultations, genetic counseling availability, and monitoring protocols but not in large amounts as this is only affecting a small proportion of the population.  
+
+### Task 9  
+Utilizing a normal model for maternal age could be a reasonable first approximation just because of the distribution of ages around the mean can appear fairly symmetric. However it is limited by the fact that there is the natural limit of ages, i.e. no one could have a negative age or an age of 1,000. Also, in the real world and especially in different geographical locations the data for age may be skewed. Despite this the model can still be useful for baseline, quick calculations and is convenient because of its mathematical simplicity.   
+
+
+```{r}
+### Task 10
+# set up variables
+mu_2 <- 27.6
+std_dev_2 <- 5.3
+# calculate percentile
+percentile_35_new <- 1 - pnorm(35, mean = mu_2, sd = std_dev_2)
+# round answer
+ans_8 <- round(percentile_35_new, 3)
+print(paste("The fraction that qualifies for the “advanced maternal age” program at ages ≥ 35 is", ans_8))
+```
+### Task 10  
+In task 8 with the original model the fraction of this age group was 6.9% and it is now 8.1%. The new cohort has a higher proportion which could lead to an increase demand for programs that support mothers in this age group.
+
+```{r}
+### Task 11
+# set up variables
+mu <- 26.4
+std_dev <- 5.8
+set.seed(123)
+sim_ages <- rnorm(10000, mean = mu, sd = std_dev)
+
+# Summary numbers (quick check)
+# round(c(mean(sim_ages), sd(sim_ages)), 3)
+
+# Histogram
+# Histogram
+hist(sim_ages, breaks = 40, probability = TRUE,
+     main = "Histogram of simulated maternal ages (n=10,000)",
+     xlab = "Age (years)", ylab = "Density",
+     col = "purple", 
+     border = "black")
+# Overlay density curve
+lines(density(sim_ages), lwd = 2)
+# Add vertical lines for mean and 97.5th percentile
+abline(v = mu, col = "blue", lwd = 2, lty = 2)
+abline(v = qnorm(0.975, mean = mu, sd = std_dev), col = "green", lwd = 2, lty = 3)
+# Add legend
+legend("topright", legend = c("sample density", "mu", "97.5% cutoff"),
+       lwd = c(2,2,2), lty = c(1,2,3), col = c("black","blue","green"))
+
+```
+
+
